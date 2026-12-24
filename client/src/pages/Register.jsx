@@ -1,10 +1,9 @@
-import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import { apiRequest } from "../utils/api.js";
 
-export default function Register() {
-  const { isAuthenticated, login } = useAuth();
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { apiRequest } from "../utils/api";
+
+function Register() {
   const navigate = useNavigate();
 
   const [values, setValues] = useState({
@@ -17,14 +16,12 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
+  function handleChange(event) {
+    const { name, value } = event.target;
 
-  function updateField(event) {
-    setValues((current) => ({
-      ...current,
-      [event.target.name]: event.target.value
+    setValues((previous) => ({
+      ...previous,
+      [name]: value
     }));
   }
 
@@ -32,19 +29,29 @@ export default function Register() {
     event.preventDefault();
     setError("");
 
+    if (
+      !values.name.trim() ||
+      !values.email.trim() ||
+      !values.password ||
+      !values.confirmPassword
+    ) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
     if (values.password !== values.confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
     if (values.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError("Password must contain at least 8 characters.");
       return;
     }
 
-    setLoading(true);
-
     try {
+      setLoading(true);
+
       const authData = await apiRequest("/api/auth/register", {
         method: "POST",
         body: JSON.stringify({
@@ -55,125 +62,77 @@ export default function Register() {
         })
       });
 
-      login(authData);
-      navigate("/dashboard", { replace: true });
+      if (authData.token) {
+        localStorage.setItem("token", authData.token);
+      }
 
-    } catch (requestError) {
-      setError(requestError.message || "Registration failed.");
+      if (authData.user) {
+        localStorage.setItem("user", JSON.stringify(authData.user));
+      }
+
+      navigate("/login");
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="auth-page auth-page--register">
-      <section className="auth-card">
+    <div className="auth-container">
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <h2>Create Account</h2>
+        <p>Register to use MediTrack</p>
 
-        <Link className="brand auth-brand" to="/register">
-          <span className="brand-mark" aria-hidden="true">+</span>
-          <span>Medi<span>Track</span></span>
-        </Link>
+        {error && <p className="error-message">{error}</p>}
 
-        <div className="auth-heading">
-          <span className="eyebrow">GET STARTED</span>
-          <h1>Create your account</h1>
-          <p>Make room for a simpler, more organized routine.</p>
-        </div>
+        <input
+          type="text"
+          name="name"
+          placeholder="Full Name"
+          value={values.name}
+          onChange={handleChange}
+          required
+        />
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <input
+          type="email"
+          name="email"
+          placeholder="Email Address"
+          value={values.email}
+          onChange={handleChange}
+          required
+        />
 
-          {error && (
-            <div className="alert alert--error" role="alert">
-              {error}
-            </div>
-          )}
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={values.password}
+          onChange={handleChange}
+          minLength={8}
+          required
+        />
 
-          <label className="field">
-            <span>Full name</span>
-            <input
-              autoComplete="name"
-              maxLength="80"
-              minLength="2"
-              name="name"
-              onChange={updateField}
-              placeholder="Your name"
-              required
-              value={values.name}
-            />
-          </label>
+        <input
+          type="password"
+          name="confirmPassword"
+          placeholder="Confirm Password"
+          value={values.confirmPassword}
+          onChange={handleChange}
+          required
+        />
 
-          <label className="field">
-            <span>Email address</span>
-            <input
-              autoComplete="email"
-              name="email"
-              onChange={updateField}
-              placeholder="you@example.com"
-              required
-              type="email"
-              value={values.email}
-            />
-          </label>
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating Account..." : "Register"}
+        </button>
 
-          <label className="field">
-            <span>Password</span>
-            <input
-              autoComplete="new-password"
-              minLength="8"
-              name="password"
-              onChange={updateField}
-              placeholder="At least 8 characters"
-              required
-              type="password"
-              value={values.password}
-            />
-          </label>
-
-          <label className="field">
-            <span>Confirm password</span>
-            <input
-              autoComplete="new-password"
-              minLength="8"
-              name="confirmPassword"
-              onChange={updateField}
-              placeholder="Enter your password again"
-              required
-              type="password"
-              value={values.confirmPassword}
-            />
-          </label>
-
-          <button
-            className="button button--primary button--wide"
-            disabled={loading}
-            type="submit"
-          >
-            {loading ? "Creating account..." : "Create account"}
-          </button>
-
-        </form>
-
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Sign in</Link>
+        <p>
+          Already have an account? <Link to="/login">Login</Link>
         </p>
-
-        <p className="disclaimer">
-          For organization only. Follow your healthcare professional's guidance.
-        </p>
-
-      </section>
-
-      <div className="auth-decoration" aria-hidden="true">
-        <div className="decorative-orb orb-one" />
-        <div className="decorative-orb orb-two" />
-
-        <div className="auth-illustration">
-          <span className="illustration-cross">+</span>
-          <span className="illustration-caption">
-            Build a routine<br />that works for you.
-          </span>
-        </div>
-      </div>
-    </main>
+      </form>
+    </div>
   );
 }
+
+export default Register;
