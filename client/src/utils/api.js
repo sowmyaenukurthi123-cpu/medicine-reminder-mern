@@ -1,4 +1,3 @@
-
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export async function apiRequest(path, { token, ...options } = {}) {
@@ -12,18 +11,19 @@ export async function apiRequest(path, { token, ...options } = {}) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const url = `${API_URL}${path}`;
+
+  console.log("API URL:", url);
+  console.log("Request body:", options.body);
+
+  const response = await fetch(url, {
     ...options,
     headers
   });
 
-  let data;
+  const data = await response.json().catch(() => ({}));
 
-  try {
-    data = await response.json();
-  } catch {
-    data = {};
-  }
+  console.log("API response:", response.status, data);
 
   if (!response.ok) {
     throw new Error(
@@ -33,3 +33,4 @@ export async function apiRequest(path, { token, ...options } = {}) {
 
   return data;
 }
+```
