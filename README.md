@@ -221,10 +221,18 @@ git push -u origin main
 
 ### Deploy
 
-- Deploy `server/` to a Node.js host and configure `PORT`, `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL` in the host's secret/environment settings.
-- Deploy `client/` as a Vite static site. Configure `VITE_API_URL` to the deployed backend's `/api` URL before building.
-- Add the deployed frontend origin to `CLIENT_URL` and allow the deployed backend's network access to MongoDB.
-- Never publish `.env` files, database credentials, or JWT secrets.
+### Deploy to Vercel
+
+The repository includes root Vercel configuration for a single deployment:
+
+1. Import the repository in Vercel.
+2. Leave the Framework Preset, build command, and output directory as detected from `vercel.json`.
+3. Add `MONGO_URI` and `JWT_SECRET` in Project Settings → Environment Variables.
+4. Use `/api` for `VITE_API_URL`, or leave it unset; the app defaults to same-origin `/api`.
+5. Redeploy the project after adding environment variables.
+6. Allow Vercel's serverless network to reach MongoDB in the MongoDB Atlas Network Access settings.
+
+The frontend is built from `client/`, while Express routes under `/api/*` are handled by `api/index.js`. `PORT` is not required on Vercel.
 
 This project does not include SMS, email, or push reminders.
 =======
