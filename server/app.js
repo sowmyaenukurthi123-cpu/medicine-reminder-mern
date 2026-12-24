@@ -6,7 +6,12 @@ import medicineRoutes from "./routes/medicineRoutes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
-
+app.get("/", (req, res) => {
+  res.json({
+    message: "Welcome to MediTrack API",
+    status: "Running successfully"
+  });
+});
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json({ limit: "20kb" }));
 
