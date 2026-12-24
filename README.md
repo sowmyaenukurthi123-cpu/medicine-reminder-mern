@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MediTrack
 
 MediTrack is a beginner-friendly MERN application for organizing medicine schedules and viewing simple, in-app reminder labels. It supports individual accounts, private medicine records, and a responsive dashboard.
@@ -226,3 +227,6 @@ git push -u origin main
 - Never publish `.env` files, database credentials, or JWT secrets.
 
 This project does not include SMS, email, or push reminders.
+=======
+# medicine-reminder-mern
+>>>>>>> 6cf9233861f0e820b1cfe73167779bb246a355f1
